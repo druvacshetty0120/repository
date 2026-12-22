@@ -1,0 +1,133 @@
+def main():
+    print("Hello from druvacshetty0120/repository!")
+
+if __name__ == "__main__":
+    main()
+import base64
+import requests
+
+TOKEN = "your_github_personal_access_token"
+OWNER = "druvacshetty0120"
+REPO = "repository"
+PATH = "hello.txt"
+BRANCH = "main"
+
+url = f"https://api.github.com/repos/{OWNER}/{REPO}/contents/{PATH}"
+content_b64 = base64.b64encode(b"Automated file content\n").decode("utf-8")
+
+response = requests.put(
+    url,
+    headers={
+        "Authorization": f"Bearer {TOKEN}",
+        "Accept": "application/vnd.github+json",
+    },
+    json={
+        "message": f"Create {PATH} via API",
+        "content": content_b64,
+        "branch": BRANCH,
+    },
+)
+print(response.status_code, response.json())
+import json
+import os
+from datetime import datetime
+
+DATA_FILE = "expenses.json"
+
+
+def load_expenses():
+    if not os.path.exists(DATA_FILE):
+        return []
+    with open(DATA_FILE, "r") as f:
+        return json.load(f)
+
+
+def save_expenses(expenses):
+    with open(DATA_FILE, "w") as f:
+        json.dump(expenses, f, indent=4)
+
+
+def add_expense(amount, category, note):
+    expenses = load_expenses()
+    expenses.append({
+        "date": datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "amount": float(amount),
+        "category": category.capitalize(),
+        "note": note,
+    })
+    save_expenses(expenses)
+    print(f"Added: ₹{amount:.2f} under {category.capitalize()}")
+
+
+def view_summary():
+    expenses = load_expenses()
+    if not expenses:
+        print("No expenses recorded yet.")
+        return
+    total = sum(item["amount"] for item in expenses)
+    print("\n--- Expense Summary ---")
+    for idx, item in enumerate(expenses, 1):
+        print(f"{idx}. [{item['date']}] {item['category']}: ₹{item['amount']:.2f} ({item['note']})")
+    print(f"\nTotal Spent: ₹{total:.2f}\n")
+
+
+def main():
+    while True:
+        print("1. Add Expense  |  2. View Summary  |  3. Exit")
+        choice = input("Choose an option: ").strip()
+        if choice == "1":
+            amount = float(input("Amount: "))
+            category = input("Category (Food/Travel/Bills/Other): ")
+            note = input("Short note: ")
+            add_expense(amount, category, note)
+        elif choice == "2":
+            view_summary()
+        elif choice == "3":
+            break
+        else:
+            print("Invalid choice. Try again.")
+
+
+if __name__ == "__main__":
+    main()
+    import os
+import shutil
+from pathlib import Path
+
+CATEGORIES = {
+    "Images": [".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg"],
+    "Documents": [".pdf", ".docx", ".txt", ".xlsx", ".pptx", ".csv"],
+    "Videos": [".mp4", ".mkv", ".mov", ".avi"],
+    "Archives": [".zip", ".rar", ".tar", ".gz"],
+    "Code": [".py", ".js", ".html", ".css", ".java", ".cpp"],
+}
+
+
+def organize_folder(target_dir):
+    target_path = Path(target_dir)
+    if not target_path.exists():
+        print(f"Directory not found: {target_dir}")
+        return
+
+    moved_count = 0
+    for item in target_path.iterdir():
+        if item.is_file():
+            ext = item.suffix.lower()
+            destination_folder = "Others"
+            for category, extensions in CATEGORIES.items():
+                if ext in extensions:
+                    destination_folder = category
+                    break
+
+            dest_dir = target_path / destination_folder
+            dest_dir.mkdir(exist_ok=True)
+            shutil.move(str(item), str(dest_dir / item.name))
+            moved_count += 1
+
+    print(f"Organized {moved_count} files in '{target_dir}'.")
+
+
+if __name__ == "__main__":
+    folder = input("Enter folder path to organize (leave blank for current directory): ").strip()
+    organize_folder(folder or os.getcwd())
+    
